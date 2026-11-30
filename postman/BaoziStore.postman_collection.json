@@ -1,0 +1,596 @@
+{
+  "info": {
+    "_postman_id": "4e4cb4d3-e44c-4a43-8e3b-8c12d37a7636",
+    "name": "Baozi Store API - Testes CRUD",
+    "description": "Testes Postman sequenciais para Cliente, Produto e Pedido. Execute na ordem da coleção com o Desktop Agent conectado.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "clienteId",
+      "value": ""
+    },
+    {
+      "key": "produtoId",
+      "value": ""
+    },
+    {
+      "key": "pedidoId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Criar cliente",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Thiago de Carvalho Nascimento5173262\",\n  \"clienteDesde\": \"2026-11-15\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/clientes",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "clientes"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Cria cliente com status 201', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "const cliente = pm.response.json();",
+              "pm.test('Resposta contém o nome do cenário e um ID', function () {",
+              "  pm.expect(cliente.nome).to.eql('Thiago de Carvalho Nascimento5173262');",
+              "  pm.expect(cliente.id).to.exist;",
+              "});",
+              "pm.collectionVariables.set('clienteId', cliente.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Criar produto",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Baozi de carne\",\n  \"preco\": 8.50,\n  \"estoque\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/produtos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "produtos"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Cria produto com status 201', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "const produto = pm.response.json();",
+              "pm.test('Resposta contém o produto do cenário e um ID', function () {",
+              "  pm.expect(produto.nome).to.eql('Baozi de carne');",
+              "  pm.expect(produto.id).to.exist;",
+              "});",
+              "pm.collectionVariables.set('produtoId', produto.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Criar pedido",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"clienteId\": \"{{clienteId}}\",\n  \"produtoId\": \"{{produtoId}}\",\n  \"quantidade\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/pedidos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "pedidos"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Cria pedido com status 201', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "const pedido = pm.response.json();",
+              "pm.test('Pedido contém as referências e quantidade corretas', function () {",
+              "  pm.expect(String(pedido.clienteId)).to.eql(String(pm.collectionVariables.get('clienteId')));",
+              "  pm.expect(String(pedido.produtoId)).to.eql(String(pm.collectionVariables.get('produtoId')));",
+              "  pm.expect(pedido.quantidade).to.eql(2);",
+              "});",
+              "pm.collectionVariables.set('pedidoId', pedido.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Listar clientes",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/clientes",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "clientes"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Lista clientes com status 200 e inclui o cliente criado', function () {",
+              "  pm.response.to.have.status(200);",
+              "  const clientes = pm.response.json();",
+              "  pm.expect(clientes.some(c => String(c.id) === String(pm.collectionVariables.get('clienteId')))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Listar produtos",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/produtos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "produtos"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Lista produtos com status 200 e inclui o produto criado', function () {",
+              "  pm.response.to.have.status(200);",
+              "  const produtos = pm.response.json();",
+              "  pm.expect(produtos.some(p => String(p.id) === String(pm.collectionVariables.get('produtoId')))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Listar pedidos",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/pedidos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "pedidos"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Lista pedidos com status 200 e inclui o pedido criado', function () {",
+              "  pm.response.to.have.status(200);",
+              "  const pedidos = pm.response.json();",
+              "  pm.expect(pedidos.some(p => String(p.id) === String(pm.collectionVariables.get('pedidoId')))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Consultar cliente por ID",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/clientes/{{clienteId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "clientes",
+            "{{clienteId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Consulta cliente por ID com status 200 e nome esperado', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().nome).to.eql('Thiago de Carvalho Nascimento5173262');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Consultar produto por ID",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/produtos/{{produtoId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "produtos",
+            "{{produtoId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Consulta produto por ID com status 200 e nome esperado', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().nome).to.eql('Baozi de carne');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Consultar pedido por ID",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/pedidos/{{pedidoId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "pedidos",
+            "{{pedidoId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Consulta pedido por ID com status 200 e dados esperados', function () {",
+              "  pm.response.to.have.status(200);",
+              "  const pedido = pm.response.json();",
+              "  pm.expect(String(pedido.clienteId)).to.eql(String(pm.collectionVariables.get('clienteId')));",
+              "  pm.expect(String(pedido.produtoId)).to.eql(String(pm.collectionVariables.get('produtoId')));",
+              "  pm.expect(pedido.quantidade).to.eql(2);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Atualizar cliente",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Thiago de Carvalho Nascimento5173262\",\n  \"clienteDesde\": \"2026-11-15\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/clientes/{{clienteId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "clientes",
+            "{{clienteId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Atualiza cliente com status 200 e nome esperado', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().nome).to.eql('Thiago de Carvalho Nascimento5173262');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Atualizar produto",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Baozi de carne\",\n  \"preco\": 8.50,\n  \"estoque\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/produtos/{{produtoId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "produtos",
+            "{{produtoId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Atualiza produto com status 200 e nome esperado', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().nome).to.eql('Baozi de carne');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. Atualizar pedido",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"clienteId\": \"{{clienteId}}\",\n  \"produtoId\": \"{{produtoId}}\",\n  \"quantidade\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/pedidos/{{pedidoId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "pedidos",
+            "{{pedidoId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Atualiza pedido com status 200 e quantidade esperada', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().quantidade).to.eql(2);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13. Excluir pedido",
+      "request": {
+        "method": "DELETE",
+        "url": {
+          "raw": "{{baseUrl}}/api/pedidos/{{pedidoId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "pedidos",
+            "{{pedidoId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Exclui pedido com status 204', function () {",
+              "  pm.response.to.have.status(204);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14. Excluir produto",
+      "request": {
+        "method": "DELETE",
+        "url": {
+          "raw": "{{baseUrl}}/api/produtos/{{produtoId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "produtos",
+            "{{produtoId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Exclui produto com status 204', function () {",
+              "  pm.response.to.have.status(204);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15. Excluir cliente",
+      "request": {
+        "method": "DELETE",
+        "url": {
+          "raw": "{{baseUrl}}/api/clientes/{{clienteId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "clientes",
+            "{{clienteId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Exclui cliente com status 204', function () {",
+              "  pm.response.to.have.status(204);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

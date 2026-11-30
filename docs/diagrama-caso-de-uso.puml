@@ -1,0 +1,44 @@
+@startuml
+!pragma layout smetana
+left to right direction
+
+actor "Usuário da API" as Usuario
+
+rectangle "API REST — Baozi Store" {
+  package "Clientes" {
+    usecase "Criar cliente" as ClienteCreate
+    usecase "Consultar cliente" as ClienteRead
+    usecase "Atualizar cliente" as ClienteUpdate
+    usecase "Excluir cliente" as ClienteDelete
+  }
+
+  package "Produtos" {
+    usecase "Criar produto" as ProdutoCreate
+    usecase "Consultar produto" as ProdutoRead
+    usecase "Atualizar produto" as ProdutoUpdate
+    usecase "Excluir produto" as ProdutoDelete
+  }
+
+  package "Pedidos" {
+    usecase "Criar pedido" as PedidoCreate
+    usecase "Consultar pedido" as PedidoRead
+    usecase "Atualizar pedido" as PedidoUpdate
+    usecase "Excluir pedido" as PedidoDelete
+  }
+}
+
+Usuario -- ClienteCreate
+Usuario -- ClienteRead
+Usuario -- ClienteUpdate
+Usuario -- ClienteDelete
+
+Usuario -- ProdutoCreate
+Usuario -- ProdutoRead
+Usuario -- ProdutoUpdate
+Usuario -- ProdutoDelete
+
+Usuario -- PedidoCreate
+Usuario -- PedidoRead
+Usuario -- PedidoUpdate
+Usuario -- PedidoDelete
+@enduml
